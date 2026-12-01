@@ -9,6 +9,8 @@ Reads the authored coordinates in scripts/roster.txt plus the archive catalogue
   assets/thumbs/<id>.webp     ranking / background thumbnail (max 180x240)
 
 Run from anywhere:  python3 quiz/scripts/build_roster.py [--force]
+Images in scripts/overrides/<id>.* (single-figure portraits picked or cut out for
+the quiz, see scripts/overrides/SOURCES.md) take precedence over the archive image.
 Existing images newer than their source are reused; --force re-encodes all of them.
 """
 import json
@@ -90,6 +92,10 @@ def main():
         if not rel:
             sys.exit(f"no image for {cid}")
         source = ARCHIVE / rel
+        # A standard single-figure portrait chosen for the quiz replaces the archive image when present.
+        override = next((o for o in sorted((SITE / "scripts" / "overrides").glob(f"{cid}.*")) if o.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")), None)
+        if override:
+            source = override
         (w, h), cutout = save_image(source, SITE / "assets" / "portraits" / f"{cid}.webp", (560, 760))
         save_image(source, SITE / "assets" / "thumbs" / f"{cid}.webp", (180, 240))
         name = re.sub(r"\s+", " ", c["nameZh"]).strip()

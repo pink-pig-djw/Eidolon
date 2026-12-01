@@ -1,0 +1,203 @@
+{
+ "_comment": "Full-body crop ranges for composite setting sheets, as fractions of image width; erase = [x0, y0, x1, y1] fractions of the original image to clear first.",
+ "keion-yui-hirasawa": {
+  "x": [
+   0.57,
+   1.0
+  ]
+ },
+ "keion-mio-akiyama": {
+  "x": [
+   0.49,
+   1.0
+  ],
+  "erase": [
+   [
+    0,
+    0,
+    0.53,
+    0.35
+   ],
+   [
+    0,
+    0.55,
+    0.53,
+    1
+   ],
+   [
+    0,
+    0.2,
+    0.5,
+    0.85
+   ]
+  ]
+ },
+ "keion-ritsu-tainaka": {
+  "x": [
+   0.62,
+   1.0
+  ]
+ },
+ "keion-tsumugi-kotobuki": {
+  "x": [
+   0.55,
+   1.0
+  ]
+ },
+ "keion-azusa-nakano": {
+  "x": [
+   0.57,
+   1.0
+  ]
+ },
+ "keion-ui-hirasawa": {
+  "x": [
+   0.435,
+   1.0
+  ],
+  "erase": [
+   [
+    0,
+    0.52,
+    0.53,
+    0.9
+   ],
+   [
+    0,
+    0.15,
+    0.45,
+    0.52
+   ],
+   [
+    0,
+    0.1,
+    0.46,
+    0.42
+   ],
+   [
+    0.4,
+    0.1,
+    0.6,
+    0.34
+   ]
+  ]
+ },
+ "frieren-ubel": {
+  "x": [
+   0.0,
+   0.5
+  ]
+ },
+ "frieren-aura": {
+  "x": [
+   0.0,
+   0.56
+  ]
+ },
+ "frieren-serie": {
+  "x": [
+   0.0,
+   0.5
+  ]
+ },
+ "aot-eren": {
+  "x": [
+   0.38,
+   0.8
+  ]
+ },
+ "aot-mikasa": {
+  "x": [
+   0,
+   0.395
+  ]
+ },
+ "aot-levi": {
+  "x": [
+   0.0,
+   0.38
+  ]
+ },
+ "aot-erwin": {
+  "x": [
+   0.0,
+   0.39
+  ]
+ },
+ "aot-hange": {
+  "x": [
+   0,
+   0.435
+  ],
+  "erase": [
+   [
+    0.4,
+    0.2,
+    1,
+    0.39
+   ]
+  ]
+ },
+ "aot-jean": {
+  "x": [
+   0.0,
+   0.42
+  ]
+ },
+ "aot-sasha": {
+  "x": [
+   0,
+   0.4
+  ],
+  "erase": [
+   [
+    0.37,
+    0.2,
+    1,
+    0.55
+   ]
+  ]
+ },
+ "aot-historia": {
+  "x": [
+   0,
+   0.36
+  ]
+ },
+ "aot-reiner": {
+  "x": [
+   0.0,
+   0.42
+  ]
+ },
+ "aot-annie": {
+  "x": [
+   0.0,
+   0.44
+  ]
+ },
+ "ghoul-ken-kaneki": {
+  "x": [
+   0.52,
+   1.0
+  ]
+ },
+ "ghoul-touka-kirishima": {
+  "x": [
+   0.52,
+   1.0
+  ]
+ },
+ "sao-klein": {
+  "x": [
+   0.0,
+   0.48
+  ]
+ },
+ "sao-akihiko-kayaba": {
+  "x": [
+   0.0,
+   0.5
+  ]
+ }
+}
