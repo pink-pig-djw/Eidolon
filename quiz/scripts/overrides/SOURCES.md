@@ -51,3 +51,4 @@
 | 孤独摇滚·广井菊理 | Fandom（官方设定表，裁出正面全身） | https://bocchi-the-rock.fandom.com/wiki/Kikuri_Hiroi | https://static.wikia.nocookie.net/bocchi-the-rock/images/f/f8/Kikuri_Hiroi_Model_Sheet_1.png |
 | 紫罗兰永恒花园·泰勒·巴特利特 | Fandom（外传动画设定图） | https://violet-evergarden.fandom.com/wiki/Taylor_Bartlett_(anime) | https://static.wikia.nocookie.net/violet-evergarden/images/2/25/Taylor_gaiden_anime_design.jpg |
 | 恶魔人 crybaby·不动明 | Fandom | https://devilman.fandom.com/wiki/Akira_Fudo_(Crybaby) | https://static.wikia.nocookie.net/devilman/images/3/34/Akira_Fudo_%28Devilman_Crybaby%29.png |
+| 未来日记·我妻由乃 | Fandom（角色卡插画，裁掉底部文字） | https://futurediary.fandom.com/wiki/Yuno_Gasai/Image_Gallery | https://static.wikia.nocookie.net/futurediary/images/f/fe/FutureDiary9.jpg |
