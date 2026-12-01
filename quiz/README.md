@@ -52,4 +52,6 @@
 
 在本目录运行 `python3 -m http.server 8000` 即可预览。
 
-部署方式：在 Cloudflare 新建一个独立的 Workers 项目，根目录设为 `quiz/`，部署命令用 `npx wrangler deploy`。Worker 名称为 `utsushi`，构建时会自动运行 `scripts/check.mjs`。根目录的 `.assetsignore` 已经排除 `/quiz/**`，所以档案站部署时不会带上这个目录。
+线上地址：https://utsushi.qihaiqianqiu.top
+
+部署方式：Cloudflare Workers Builds，Worker 名称为 `utsushi`，与档案站 `eidolon` 是两个独立的 Worker，共用同一个 GitHub 仓库连接。构建触发器监听 `main` 分支上 `quiz/` 目录的改动，在 `/quiz` 目录里执行 `npx wrangler deploy`，构建时会自动运行 `scripts/check.mjs`。自定义域名 `utsushi.qihaiqianqiu.top` 绑定在这个 Worker 上。根目录的 `.assetsignore` 已经排除 `/quiz/**`，所以档案站部署时不会带上这个目录。
