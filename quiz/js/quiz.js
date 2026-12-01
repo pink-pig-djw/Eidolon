@@ -71,7 +71,7 @@
   function intro() {
     const works = new Set(ROSTER.map(c => c.work)).size;
     $('intro-stats').innerHTML = `<li><b>${works}</b>部作品</li><li><b>${ROSTER.length}</b>位角色</li><li><b>${DIMS.length}</b>个维度</li>`;
-    $('intro-lede').textContent = `八个性格维度，${ALL.length} 道情境题的题库，每次随机抽题。在 ${works} 部作品的 ${ROSTER.length} 位角色之中，找到与你最相像的那一位，再看看前十名都是谁。`;
+    $('intro-lede').textContent = `在 ${works} 部作品的 ${ROSTER.length} 位角色之中，找到与你最相像的那一位，再看看前十名都是谁。`;
     const saved = store.get(KEY_PROGRESS);
     const valid = saved && MODES[saved.mode] && validIds(saved.qids) && Array.isArray(saved.answers) && saved.answers.length === saved.qids.length && saved.answers.some(a => a != null);
     $('resume').hidden = !valid;
