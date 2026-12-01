@@ -213,5 +213,20 @@
    0.02,
    0.33
   ]
+ },
+ "bocchi-kikuri": {
+  "src": "sources/bocchi-kikuri.jpg",
+  "x": [
+   0.0,
+   1.0
+  ],
+  "erase": [
+   [
+    0,
+    0,
+    0.16,
+    0.3
+   ]
+  ]
  }
 }

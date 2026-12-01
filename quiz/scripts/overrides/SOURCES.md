@@ -48,3 +48,6 @@
 | 进击的巨人·阿尔敏·阿诺德 | Bangumi | https://bgm.tv/character/19616 | https://lain.bgm.tv/pic/crt/l/4a/67/19616_crt_88rMm.jpg |
 | 进击的巨人·韩吉·佐耶 | Bangumi | https://bgm.tv/character/26899 | https://lain.bgm.tv/pic/crt/l/a1/db/26899_crt_kMRQa.jpg |
 | 进击的巨人·阿妮·雷恩哈特 | Bangumi | https://bgm.tv/character/19618 | https://lain.bgm.tv/pic/crt/l/65/aa/19618_crt_dOIIW.jpg |
+| 孤独摇滚·广井菊理 | Fandom（官方设定表，裁出正面全身） | https://bocchi-the-rock.fandom.com/wiki/Kikuri_Hiroi | https://static.wikia.nocookie.net/bocchi-the-rock/images/f/f8/Kikuri_Hiroi_Model_Sheet_1.png |
+| 紫罗兰永恒花园·泰勒·巴特利特 | Fandom（外传动画设定图） | https://violet-evergarden.fandom.com/wiki/Taylor_Bartlett_(anime) | https://static.wikia.nocookie.net/violet-evergarden/images/2/25/Taylor_gaiden_anime_design.jpg |
+| 恶魔人 crybaby·不动明 | Fandom | https://devilman.fandom.com/wiki/Akira_Fudo_(Crybaby) | https://static.wikia.nocookie.net/devilman/images/3/34/Akira_Fudo_%28Devilman_Crybaby%29.png |
