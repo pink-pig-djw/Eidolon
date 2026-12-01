@@ -72,5 +72,46 @@
     return best;
   }
 
-  root.UtsushiEngine = {KEYS, gainFor, profile, distance, similarity, rank, soulWork};
+  function shuffle(list, rand) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  /** 每个维度在这组题里有多少题能把人推向正端、多少题能推向负端。 */
+  function coverage(questions) {
+    return KEYS.map(k => {
+      let pos = 0, neg = 0;
+      for (const q of questions) {
+        if (q.options.some(o => (o.e[k] || 0) > 0)) pos++;
+        if (q.options.some(o => (o.e[k] || 0) < 0)) neg++;
+      }
+      return {key: k, pos, neg};
+    });
+  }
+
+  /**
+   * 从题库按主测维度（axis）分层随机抽 n 题：每个维度先抽 floor(n/8) 题，余下的名额分给不同维度。
+   * 抽完检查八个维度的正负两端都至少有 minSide 题可以测到（40 题时 6，20 题时 3），不满足就重抽。
+   * 返回打乱顺序后的题目数组。
+   */
+  function sample(questions, n, rand = Math.random) {
+    const per = Math.floor(n / KEYS.length);
+    const minSide = Math.max(2, Math.round(n * 0.15));
+    let pick = [];
+    for (let attempt = 0; attempt < 500; attempt++) {
+      pick = [];
+      const rest = [];
+      for (const k of shuffle(KEYS, rand)) {
+        const pool = shuffle(questions.filter(q => q.axis === k), rand);
+        pick.push(...pool.slice(0, per));
+        if (pool[per]) rest.push(pool[per]);
+      }
+      pick.push(...shuffle(rest, rand).slice(0, n - pick.length));
+      if (pick.length === n && coverage(pick).every(c => c.pos >= minSide && c.neg >= minSide)) break;
+    }
+    return shuffle(pick, rand);
+  }
+
+  root.UtsushiEngine = {KEYS, gainFor, profile, distance, similarity, rank, soulWork, sample, coverage, shuffle};
 })(typeof window !== 'undefined' ? window : globalThis);

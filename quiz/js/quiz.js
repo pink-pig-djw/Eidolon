@@ -5,12 +5,17 @@
   const DIMS = UTSUSHI_DIMS;
   const ALL = UTSUSHI_QUESTIONS;
   const ROSTER = UTSUSHI_ROSTER;
+  const BY_ID = new Map(ALL.map(q => [q.id, q]));
+  // 每次作答从题库按维度分层随机抽题（见 engine.js 的 sample），题目顺序和选项顺序都会打乱。
   const MODES = {
-    full: {label: '完整版', questions: ALL},
-    quick: {label: '快速版', questions: ALL.filter(q => q.quick)},
+    full: {label: '完整版', n: 40},
+    quick: {label: '快速版', n: 20},
   };
-  const KEY_PROGRESS = 'utsushi.progress.v1';
-  const KEY_RESULT = 'utsushi.result.v1';
+  // v2：进度与结果按题目 id 保存（v1 是固定题序，已不再适用）。
+  const KEY_PROGRESS = 'utsushi.progress.v2';
+  const KEY_RESULT = 'utsushi.result.v2';
+  const pickQuestions = ids => ids.map(id => BY_ID.get(id));
+  const validIds = ids => Array.isArray(ids) && ids.length > 0 && ids.every(id => BY_ID.has(id));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = id => document.getElementById(id);
   const portrait = c => `assets/portraits/${c.id}.webp`;
@@ -24,8 +29,8 @@
     drop(key) { try { localStorage.removeItem(key); } catch { /* ignore */ } },
   };
 
-  let state = null;      // {mode, answers, i}
-  let result = null;     // {mode, answers, user, ranked, focus}
+  let state = null;      // {mode, qids, perms, answers, i}；answers 存的是题库里选项的原始下标
+  let result = null;     // {mode, qids, answers, user, ranked, focus}
   let busy = false;
 
   /* ---------------- 屏幕切换 ---------------- */
@@ -66,20 +71,20 @@
   function intro() {
     const works = new Set(ROSTER.map(c => c.work)).size;
     $('intro-stats').innerHTML = `<li><b>${works}</b>部作品</li><li><b>${ROSTER.length}</b>位角色</li><li><b>${DIMS.length}</b>个维度</li>`;
-    $('intro-lede').textContent = `八个性格维度，一组情境题。在 ${works} 部作品的 ${ROSTER.length} 位角色之中，找到与你最相像的那一位，再看看前十名都是谁。`;
+    $('intro-lede').textContent = `八个性格维度，${ALL.length} 道情境题的题库，每次随机抽题。在 ${works} 部作品的 ${ROSTER.length} 位角色之中，找到与你最相像的那一位，再看看前十名都是谁。`;
     const saved = store.get(KEY_PROGRESS);
-    const valid = saved && MODES[saved.mode] && Array.isArray(saved.answers) && saved.answers.length === MODES[saved.mode].questions.length && saved.answers.some(a => a != null);
+    const valid = saved && MODES[saved.mode] && validIds(saved.qids) && Array.isArray(saved.answers) && saved.answers.length === saved.qids.length && saved.answers.some(a => a != null);
     $('resume').hidden = !valid;
     if (valid) $('resume-at').textContent = `${MODES[saved.mode].label}第 ${saved.i + 1} 题`;
     const last = store.get(KEY_RESULT);
     const lastBtn = $('last');
     lastBtn.hidden = true;
-    if (last && MODES[last.mode]) {
-      const ranked = E.rank(E.profile(MODES[last.mode].questions, last.answers), ROSTER);
+    if (last && MODES[last.mode] && validIds(last.qids)) {
+      const ranked = E.rank(E.profile(pickQuestions(last.qids), last.answers), ROSTER);
       const top = ranked[0];
       lastBtn.innerHTML = `<img src="${thumb(top.c)}" alt=""><span>上次的倒影：<b>${top.c.name}</b> · ${fmt(top.sim)}%</span>`;
       lastBtn.hidden = false;
-      lastBtn.onclick = () => openResult(last.mode, last.answers, false);
+      lastBtn.onclick = () => openResult(last.mode, last.qids, last.answers, false);
     }
     ambient(null);
     show('intro');
@@ -87,15 +92,20 @@
 
   /* ---------------- 答题 ---------------- */
   function start(mode, resume) {
-    const qs = MODES[mode].questions;
     const saved = resume && store.get(KEY_PROGRESS);
-    state = saved && saved.mode === mode ? saved : {mode, answers: qs.map(() => null), i: 0};
+    if (saved && saved.mode === mode && validIds(saved.qids)) {
+      state = saved;
+    } else {
+      const qids = E.sample(ALL, MODES[mode].n).map(q => q.id);
+      state = {mode, qids, perms: qids.map(id => E.shuffle(BY_ID.get(id).options.map((_, k) => k), Math.random)), answers: qids.map(() => null), i: 0};
+      store.set(KEY_PROGRESS, state);
+    }
     show('quiz');
-    $('q-total').textContent = pad(qs.length);
+    $('q-total').textContent = pad(state.qids.length);
     renderQuestion('enter');
   }
 
-  function questions() { return MODES[state.mode].questions; }
+  function questions() { return pickQuestions(state.qids); }
 
   function renderQuestion(anim) {
     const qs = questions();
@@ -105,14 +115,16 @@
     $('q-index').textContent = `Q.${pad(state.i + 1)}`;
     $('q-text').textContent = q.text;
     $('back').disabled = state.i === 0;
-    $('options').replaceChildren(...q.options.map((o, k) => {
+    const perm = (state.perms && state.perms[state.i]) || q.options.map((_, k) => k);
+    $('options').replaceChildren(...perm.map((orig, k) => {
+      const o = q.options[orig];
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'opt' + (state.answers[state.i] === k ? ' picked' : '');
+      b.className = 'opt' + (state.answers[state.i] === orig ? ' picked' : '');
       b.innerHTML = `<span class="opt-key">${'ABCD'[k]}</span><span></span>`;
       b.lastChild.textContent = o.text;
-      b.setAttribute('aria-pressed', String(state.answers[state.i] === k));
+      b.setAttribute('aria-pressed', String(state.answers[state.i] === orig));
       b.addEventListener('click', ev => choose(k, ev));
       li.append(b);
       return li;
@@ -135,7 +147,8 @@
     }
     for (const b of $('options').querySelectorAll('.opt')) b.classList.remove('picked');
     btn.classList.add('picked', 'chosen');
-    state.answers[state.i] = k;
+    const perm = (state.perms && state.perms[state.i]) || [0, 1, 2, 3];
+    state.answers[state.i] = perm[k];
     const qs = questions();
     const done = state.i === qs.length - 1;
     if (!done) store.set(KEY_PROGRESS, {...state, i: state.i + 1});
@@ -184,14 +197,14 @@
   /* ---------------- 揭晓 ---------------- */
   function finish() {
     store.drop(KEY_PROGRESS);
-    store.set(KEY_RESULT, {mode: state.mode, answers: state.answers, at: Date.now()});
-    openResult(state.mode, state.answers, true);
+    store.set(KEY_RESULT, {mode: state.mode, qids: state.qids, answers: state.answers, at: Date.now()});
+    openResult(state.mode, state.qids, state.answers, true);
   }
 
-  function openResult(mode, answers, animate) {
-    const user = E.profile(MODES[mode].questions, answers);
+  function openResult(mode, qids, answers, animate) {
+    const user = E.profile(pickQuestions(qids), answers);
     const ranked = E.rank(user, ROSTER);
-    result = {mode, answers, user, ranked, focus: 0};
+    result = {mode, qids, answers, user, ranked, focus: 0};
     ambient(user);
     if (!animate || reduced) { renderResult(false); return; }
     show('reveal');

@@ -1,5 +1,6 @@
 // 映照 · 结果分布模拟
 //   node scripts/simulate.mjs
+// 每次自测或作答都从题库重新随机抽题。
 // 1. 角色自测：让每位角色按自己的坐标作答（另有 25% 概率选第二顺位，模拟犹豫），看自己能排第几。
 // 2. 随机作答：两万次随机作答，看第一名是否集中在少数角色身上。
 import fs from 'node:fs';
@@ -27,16 +28,20 @@ function persona(c, questions, hesitate) {
   });
 }
 
-function selfTest(label, questions, hesitate) {
-  const ranks = R.map(c => E.rank(E.profile(questions, persona(c, questions, hesitate)), R).findIndex(r => r.c.id === c.id) + 1);
+function selfTest(label, n, hesitate) {
+  const ranks = R.map(c => {
+    const questions = E.sample(Q, n, rand);
+    return E.rank(E.profile(questions, persona(c, questions, hesitate)), R).findIndex(r => r.c.id === c.id) + 1;
+  });
   const pct = n => (100 * ranks.filter(r => r <= n).length / ranks.length).toFixed(1) + '%';
   const worst = R.map((c, i) => [c.id, ranks[i]]).sort((a, b) => b[1] - a[1]).slice(0, 5);
   console.log(`${label}: top1 ${pct(1)} · top3 ${pct(3)} · top10 ${pct(10)} · 最差 ${worst.map(w => w.join('#')).join(' ')}`);
 }
 
-function randomRuns(label, questions, runs) {
+function randomRuns(label, size, runs) {
   const top1 = new Map(), sims = [];
   for (let n = 0; n < runs; n++) {
+    const questions = E.sample(Q, size, rand);
     const ranked = E.rank(E.profile(questions, questions.map(() => Math.floor(rand() * 4))), R);
     top1.set(ranked[0].c.id, (top1.get(ranked[0].c.id) || 0) + 1);
     sims.push(ranked[0].sim, ranked[9].sim);
@@ -49,10 +54,9 @@ function randomRuns(label, questions, runs) {
   console.log('  常见第一：' + sorted.slice(0, 8).map(([id, n]) => `${id} ${(100 * n / runs).toFixed(1)}%`).join(' · '));
 }
 
-const quick = Q.filter(q => q.quick);
-console.log(`${R.length} 位角色 · ${Q.length} 题（快速版 ${quick.length} 题）`);
-selfTest('完整版角色自测', Q, false);
-selfTest('完整版角色自测（含犹豫）', Q, true);
-selfTest('快速版角色自测', quick, false);
-randomRuns('完整版随机作答', Q, 20000);
-randomRuns('快速版随机作答', quick, 20000);
+console.log(`${R.length} 位角色 · 题库 ${Q.length} 题，每次随机抽 40 / 20 题`);
+selfTest('完整版角色自测', 40, false);
+selfTest('完整版角色自测（含犹豫）', 40, true);
+selfTest('快速版角色自测', 20, false);
+randomRuns('完整版随机作答', 40, 20000);
+randomRuns('快速版随机作答', 20, 20000);
