@@ -20,6 +20,8 @@
 | `assets/fonts/` | Instrument Serif 与 Shippori Mincho 的拉丁子集（SIL OFL 1.1），只用于数字和英文字标 |
 | `scripts/roster.txt` | 角色性格坐标、称号与「为什么像你」的原稿 |
 | `scripts/build_roster.py` | 从 `roster.txt` 和档案站的 `../data/characters.js` 生成 `data/roster.js` 与图片 |
+| `scripts/overrides/` | 测试专用的单人标准立绘，优先于档案站图片；来源见其中的 `SOURCES.md` |
+| `scripts/extract_figure.py`、`scripts/crops.json`、`scripts/sources/` | 从官方设定表裁出单人全身像、去掉白底（需要 numpy 与 scipy）；`sources/` 保存下载的原图 |
 | `scripts/check.mjs` | 发布前检查（题量、维度覆盖、角色数据、图片与引用） |
 | `scripts/simulate.mjs` | 结果分布模拟 |
 
@@ -41,6 +43,10 @@
 - 两万次随机作答中，完整版共有 195 位不同的角色当过第一名，没有任何一位超过 5%。
 
 角色坐标与短评是编者根据剧情所作的解读，不是官方设定。
+
+## 立绘
+
+结果页只放一位角色的标准立绘：设定表里并排的胸像、背面图和说明文字会裁掉（`extract_figure.py` + `crops.json`），设定表、剧照或大头照则换成从 Bangumi、MyAnimeList 找到的单人图，统一放在 `scripts/overrides/`。新增或更换角色时，先看一眼 `assets/portraits/` 生成的图，不是单人立绘就按同样方式处理。
 
 ## 本地预览与部署
 

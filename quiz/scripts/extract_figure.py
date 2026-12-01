@@ -52,16 +52,18 @@ def foreground(im):
 
 
 def extract(cid, pick=0):
-    src = archive_image(cid)
-    im = Image.open(src)
     spec = json.loads((SITE / "scripts" / "crops.json").read_text(encoding="utf-8")).get(cid)
+    # "src" points at a downloaded sheet kept in scripts/sources/; otherwise use the archive image.
+    src = SITE / "scripts" / spec["src"] if spec and spec.get("src") else archive_image(cid)
+    im = Image.open(src)
     if spec:
         w, h = im.size
         im = im.convert("RGBA")
         for x0, y0, x1, y1 in spec.get("erase", []):
             im.paste((0, 0, 0, 0), (int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h)))
         a, b = spec["x"]
-        im = im.crop((int(a * w), 0, int(b * w), h))
+        top, bottom = spec.get("y", [0, 1])
+        im = im.crop((int(a * w), int(top * h), int(b * w), int(bottom * h)))
         if Image.open(src).mode != "RGBA":  # keep the opaque-sheet flood fill working
             flat = Image.new("RGB", im.size, (255, 255, 255)); flat.paste(im, mask=im.getchannel("A")); im = flat
     mask, rgba = foreground(im)
@@ -79,7 +81,7 @@ def extract(cid, pick=0):
         # Inside a hand-set crop, also keep detached bits (hair tips, held props) that sit within the figure's span.
         sizes = ndimage.sum(mask, labels, range(1, n + 1))
         for i, s in enumerate(boxes):
-            if s and i != keep and sizes[i] > 30 and s[1].start > 0 and s[1].stop < mask.shape[1]:
+            if s and i != keep and sizes[i] > max(30, 0.002 * mask.sum()) and s[1].start > 0 and s[1].stop < mask.shape[1]:
                 region |= labels == i + 1
     out = rgba.copy()
     out[..., 3] = np.where(region & mask, out[..., 3], 0)
@@ -102,3 +104,16 @@ if __name__ == "__main__":
         del args[i : i + 2]
     for cid in args:
         extract(cid, pick)
+
+
+def cutout(source, cid):
+    """Remove the flat border background of a single-figure portrait and trim it (used for downloaded art)."""
+    im = Image.open(source)
+    mask, rgba = foreground(im)
+    ys, xs = np.nonzero(mask)
+    pad = max(4, im.height // 80)
+    box = (max(0, xs.min() - pad), max(0, ys.min() - pad), min(im.width, xs.max() + pad + 1), min(im.height, ys.max() + pad + 1))
+    out = Image.fromarray(rgba.astype(np.uint8), "RGBA").crop(box)
+    OUT.mkdir(parents=True, exist_ok=True)
+    out.save(OUT / f"{cid}.png")
+    return out.size
